@@ -1,0 +1,70 @@
+{
+  "name": "Wellness Tracker",
+  "dockerComposeFile": "../docker-compose.dev.yml",
+  "service": "backend",
+  "workspaceFolder": "/workspace",
+
+  // Git feature ensures latest git and copies ~/.gitconfig from host automatically
+  "features": {
+    "ghcr.io/devcontainers/features/git:1": {}
+  },
+
+  // Mount host ~/.claude and ~/.claude.json so Claude Code auth persists across rebuilds.
+  // Your host credentials are reused — no need to log in again after a rebuild.
+  "mounts": [
+    "source=${localEnv:HOME}/.claude,target=/home/appuser/.claude,type=bind,consistency=cached",
+    "source=${localEnv:HOME}/.claude.json,target=/home/appuser/.claude.json,type=bind,consistency=cached"
+  ],
+
+  // Runs once after the container is created.
+  // Installs Claude Code CLI and Python dev deps (via uv).
+  "postCreateCommand": "cd backend && uv sync && curl -fsSL https://claude.ai/install.sh | bash && echo \"alias ll='ls -alF'\" >> ~/.bashrc",
+
+  // Add ~/.local/bin to PATH so the installed `claude` binary is immediately usable.
+  "remoteEnv": {
+    "PATH": "${containerEnv:PATH}:/home/appuser/.local/bin"
+  },
+
+  "forwardPorts": [
+    8000,  // FastAPI backend
+    5173   // Vite dev server
+  ],
+
+  "remoteUser": "appuser",
+
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        // Python
+        "ms-python.python",
+        "ms-python.pylance",
+        "charliermarsh.ruff",
+        "ms-python.mypy-type-checker",
+        // Frontend
+        "dbaeumer.vscode-eslint",
+        "esbenp.prettier-vscode",
+        "bradlc.vscode-tailwindcss",
+        // Database
+        "mtxr.sqltools",
+        "mtxr.sqltools-driver-sqlite",
+        // Docker
+        "ms-azuretools.vscode-docker"
+      ],
+      "settings": {
+        "editor.formatOnSave": true,
+        "editor.rulers": [88],
+        "[python]": {
+          "editor.defaultFormatter": "charliermarsh.ruff"
+        },
+        "[typescript]": {
+          "editor.defaultFormatter": "esbenp.prettier-vscode"
+        },
+        "[typescriptreact]": {
+          "editor.defaultFormatter": "esbenp.prettier-vscode"
+        },
+        // uv creates .venv inside backend/ when you run `uv sync`
+        "python.defaultInterpreterPath": "/workspace/backend/.venv/bin/python"
+      }
+    }
+  }
+}

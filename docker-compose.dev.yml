@@ -1,0 +1,33 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: development
+    volumes:
+      - .:/workspace
+      - db-data:/data
+      # Optional: SSH agent forwarding for git over SSH.
+      # Requires SSH_AUTH_SOCK to be set in your host shell environment.
+      # Uncomment both lines below to enable:
+      # - ${SSH_AUTH_SOCK:-/dev/null}:/ssh-agent
+    environment:
+      DATABASE_URL: sqlite:////data/wellness.db
+      # SSH_AUTH_SOCK: /ssh-agent   # uncomment with volume above
+    ports:
+      - "8000:8000"
+
+  frontend:
+    image: node:22-slim
+    user: "1000:1000"
+    working_dir: /workspace/frontend
+    volumes:
+      - .:/workspace
+    ports:
+      - "5173:5173"
+    command: sh -c "npm install && npm run dev"
+    depends_on:
+      - backend
+
+volumes:
+  db-data:
