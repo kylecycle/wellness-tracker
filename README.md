@@ -38,11 +38,7 @@ cd wellness-tracker
 cp .env.example .env
 ```
 
-Edit `.env` if you want a custom database path (the default works fine for most setups):
-
-```env
-DATABASE_URL=sqlite:////data/wellness.db
-```
+The defaults work for most setups. The only available variable is `DATABASE_URL`, which controls where the SQLite file is stored — it defaults to a named Docker volume that persists across restarts and updates. Only set it if you need a custom path.
 
 ### 3. Build and start
 
@@ -76,7 +72,7 @@ The SQLite database is stored in a named Docker volume (`db-data`) and is preser
 
 | Variable | Default | Description |
 |---|---|---|
-| `DATABASE_URL` | `sqlite:////data/wellness.db` | SQLAlchemy database URL. Default path is inside the persistent Docker volume. |
+| `DATABASE_URL` | `sqlite:////data/wellness.db` | Path to the SQLite database. The default stores it in a named Docker volume that persists across restarts and updates. Only override if you need a custom storage location. |
 
 ---
 
