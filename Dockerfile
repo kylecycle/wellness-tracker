@@ -66,6 +66,8 @@ RUN cd backend && uv sync --no-dev --frozen
 COPY backend/ ./backend/
 COPY --from=builder /build/dist ./static
 
+RUN mkdir -p /data && chown appuser:appuser /data
+
 USER appuser
 EXPOSE 8000
 CMD ["sh", "-c", "cd /app/backend && .venv/bin/alembic upgrade head && .venv/bin/uvicorn main:app --host 0.0.0.0 --port 8000 --workers 2"]
