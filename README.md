@@ -38,18 +38,10 @@ cd wellness-tracker
 cp .env.example .env
 ```
 
-Edit `.env`:
+Edit `.env` if you want a custom database path (the default works fine for most setups):
 
 ```env
-SECRET_KEY=replace-with-a-long-random-string
 DATABASE_URL=sqlite:////data/wellness.db
-ALLOWED_HOSTS=localhost,yourdomain.com
-```
-
-Generate a secure `SECRET_KEY`:
-
-```bash
-openssl rand -hex 32
 ```
 
 ### 3. Build and start
@@ -84,9 +76,7 @@ The SQLite database is stored in a named Docker volume (`db-data`) and is preser
 
 | Variable | Default | Description |
 |---|---|---|
-| `SECRET_KEY` | *(required)* | Secret used for security. Use a long random string. |
 | `DATABASE_URL` | `sqlite:////data/wellness.db` | SQLAlchemy database URL. Default path is inside the persistent Docker volume. |
-| `ALLOWED_HOSTS` | `localhost,127.0.0.1` | Comma-separated list of allowed hostnames. Add your domain here. |
 
 ---
 
@@ -262,7 +252,7 @@ wellness.example.com {
 
 Caddy handles HTTPS automatically via Let's Encrypt.
 
-Remember to add your domain to `ALLOWED_HOSTS` in `.env`.
+No additional environment configuration is needed for a reverse proxy setup.
 
 ---
 
