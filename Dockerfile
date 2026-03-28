@@ -58,10 +58,9 @@ COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv
 
 WORKDIR /app
 
-# Install Python runtime dependencies via uv.
-# Once uv.lock is committed, add --frozen here for reproducible production builds.
-COPY backend/pyproject.toml backend/uv.lock* ./backend/
-RUN cd backend && uv sync --no-dev
+# Install Python runtime dependencies via uv (--frozen ensures uv.lock is authoritative)
+COPY backend/pyproject.toml backend/uv.lock ./backend/
+RUN cd backend && uv sync --no-dev --frozen
 
 # Copy application source and built React assets
 COPY backend/ ./backend/
@@ -69,4 +68,4 @@ COPY --from=builder /build/dist ./static
 
 USER appuser
 EXPOSE 8000
-CMD ["sh", "-c", "cd /app/backend && .venv/bin/uvicorn main:app --host 0.0.0.0 --port 8000 --workers 2"]
+CMD ["sh", "-c", "cd /app/backend && .venv/bin/alembic upgrade head && .venv/bin/uvicorn main:app --host 0.0.0.0 --port 8000 --workers 2"]
